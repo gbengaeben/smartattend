@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useData } from '../../hooks/useData'
+import Avatar from '../ui/Avatar'
 import Badge from '../ui/Badge'
 import EmptyState from '../ui/EmptyState'
 import Modal from '../ui/Modal'
 import Notice from '../ui/Notice'
+import MemberDocuments from './MemberDocuments'
 import MemberForm from './MemberForm'
 import StaffForm from './StaffForm'
 
@@ -14,6 +16,7 @@ export default function RosterPage() {
   const [tab, setTab] = useState('members')
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState('')
+  const [doc, setDoc] = useState(null)
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState('')
 
@@ -178,9 +181,12 @@ export default function RosterPage() {
                   {filteredMembers.map(member => (
                     <tr key={member.id}>
                       <td>
-                        <div className="cell-stack">
-                          <strong>{member.name}</strong>
-                          <span className="muted">{member.code}</span>
+                        <div className="person-cell">
+                          <Avatar name={member.name} photo={member.photo} size="sm" />
+                          <div className="cell-stack">
+                            <strong>{member.name}</strong>
+                            <span className="muted">{member.code}</span>
+                          </div>
                         </div>
                       </td>
                       <td>{member.email}</td>
@@ -188,18 +194,24 @@ export default function RosterPage() {
                       <td><Badge value={member.status} /></td>
                       <td>{checkInCounts.get(member.id) ?? 0}</td>
                       <td>
-                        {isAdmin ? (
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--small btn--danger-text"
-                            onClick={() => removeMember(member)}
-                            disabled={busyId === member.id}
-                          >
-                            {busyId === member.id ? 'Removing…' : 'Remove'}
+                        <div className="table-actions">
+                          <button type="button" className="btn btn--ghost btn--small" onClick={() => setDoc({ member, type: 'application' })}>
+                            Application
                           </button>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
+                          <button type="button" className="btn btn--ghost btn--small" onClick={() => setDoc({ member, type: 'acceptance' })}>
+                            Acceptance
+                          </button>
+                          {isAdmin ? (
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--small btn--danger-text"
+                              onClick={() => removeMember(member)}
+                              disabled={busyId === member.id}
+                            >
+                              {busyId === member.id ? 'Removing…' : 'Remove'}
+                            </button>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -241,9 +253,12 @@ export default function RosterPage() {
                 {filteredStaff.map(person => (
                   <tr key={person.id}>
                     <td>
-                      <div className="cell-stack">
-                        <strong>{person.name}</strong>
-                        <span className="muted">{person.code}</span>
+                      <div className="person-cell">
+                        <Avatar name={person.name} photo={person.photo} size="sm" />
+                        <div className="cell-stack">
+                          <strong>{person.name}</strong>
+                          <span className="muted">{person.code}</span>
+                        </div>
                       </div>
                     </td>
                     <td>{person.email}</td>
@@ -290,6 +305,14 @@ export default function RosterPage() {
         >
           <StaffForm onClose={() => setModal('')} />
         </Modal>
+      ) : null}
+
+      {doc ? (
+        <MemberDocuments
+          member={doc.member}
+          type={doc.type}
+          onClose={() => setDoc(null)}
+        />
       ) : null}
     </div>
   )

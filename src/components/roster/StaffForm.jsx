@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useData } from '../../hooks/useData'
+import { readPhotoFile } from '../../utils/photo'
 import { hasErrors, validateStaffForm } from '../../utils/validation'
+import Avatar from '../ui/Avatar'
 import Notice from '../ui/Notice'
 
-const INITIAL_FORM = { name: '', email: '', title: '', department: '' }
+const INITIAL_FORM = { name: '', email: '', title: '', department: '', photo: '' }
 
 export default function StaffForm({ onClose }) {
   const { data, addStaff } = useData()
@@ -16,6 +18,20 @@ export default function StaffForm({ onClose }) {
     const { name, value } = event.target
     setForm(previous => ({ ...previous, [name]: value }))
     setErrors(previous => ({ ...previous, [name]: undefined }))
+  }
+
+  async function handlePhoto(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const photo = await readPhotoFile(file)
+      setForm(previous => ({ ...previous, photo }))
+      setSubmitError('')
+    } catch (error) {
+      setSubmitError(error.message)
+    } finally {
+      event.target.value = ''
+    }
   }
 
   async function handleSubmit(event) {
@@ -41,6 +57,22 @@ export default function StaffForm({ onClose }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      <div className="photo-editor photo-editor--form">
+        <Avatar name={form.name || 'New staff'} photo={form.photo} size="lg" />
+        <div className="photo-editor__actions">
+          <label className="btn btn--ghost btn--small photo-upload-btn">
+            Upload photo
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhoto} />
+          </label>
+          {form.photo ? (
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setForm(p => ({ ...p, photo: '' }))}>
+              Remove photo
+            </button>
+          ) : null}
+          <span className="muted small-note">Optional. JPG/PNG/WebP, resized automatically.</span>
+        </div>
+      </div>
+
       <div className="form-grid">
         <div className={`field ${errors.name ? 'field--error' : ''}`}>
           <label htmlFor="staff-name">Full name</label>

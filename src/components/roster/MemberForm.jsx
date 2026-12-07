@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useData } from '../../hooks/useData'
+import { readPhotoFile } from '../../utils/photo'
 import { hasErrors, validateMemberForm } from '../../utils/validation'
+import Avatar from '../ui/Avatar'
 import Notice from '../ui/Notice'
 
-const INITIAL_FORM = { name: '', email: '', department: '', status: 'active' }
+const INITIAL_FORM = { name: '', email: '', department: '', status: 'active', photo: '' }
 
 export default function MemberForm({ onClose }) {
   const { data, addMember } = useData()
@@ -16,6 +18,21 @@ export default function MemberForm({ onClose }) {
     const { name, value } = event.target
     setForm(previous => ({ ...previous, [name]: value }))
     setErrors(previous => ({ ...previous, [name]: undefined }))
+  }
+
+  async function handlePhoto(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const photo = await readPhotoFile(file)
+      setForm(previous => ({ ...previous, photo }))
+      setErrors(previous => ({ ...previous, photo: undefined }))
+      setSubmitError('')
+    } catch (error) {
+      setSubmitError(error.message)
+    } finally {
+      event.target.value = ''
+    }
   }
 
   async function handleSubmit(event) {
@@ -41,6 +58,23 @@ export default function MemberForm({ onClose }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      <div className={`photo-editor photo-editor--form ${errors.photo ? 'photo-editor--error' : ''}`}>
+        <Avatar name={form.name || 'New member'} photo={form.photo} size="lg" />
+        <div className="photo-editor__actions">
+          <label className="btn btn--ghost btn--small photo-upload-btn">
+            Upload photo *
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhoto} />
+          </label>
+          {form.photo ? (
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setForm(p => ({ ...p, photo: '' }))}>
+              Remove photo
+            </button>
+          ) : null}
+          <span className="muted small-note">Required. Used for the member&apos;s certification.</span>
+          {errors.photo ? <span className="field__error">{errors.photo}</span> : null}
+        </div>
+      </div>
+
       <div className="form-grid">
         <div className={`field ${errors.name ? 'field--error' : ''}`}>
           <label htmlFor="member-name">Full name</label>

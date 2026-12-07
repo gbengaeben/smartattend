@@ -125,13 +125,18 @@ export function createApiMiddleware({ store = createStore() } = {}) {
         if (segments.length === 2) {
           const id = decodeId(segments[1])
 
+          if (req.method === 'PATCH') {
+            sendJson(res, 200, store.run(core.updateStaff, id, await readJsonBody(req)))
+            return
+          }
+
           if (req.method === 'DELETE') {
             store.run(core.deleteStaff, id)
             sendJson(res, 200, { ok: true })
             return
           }
 
-          return methodNotAllowed(res, ['DELETE'])
+          return methodNotAllowed(res, ['PATCH', 'DELETE'])
         }
       }
 

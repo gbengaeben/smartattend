@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useData } from '../../hooks/useData'
 import { useNow } from '../../hooks/useNow'
 import { formatClock, formatDate, formatDateTime, timeRange } from '../../utils/date'
+import Avatar from '../ui/Avatar'
 import Badge from '../ui/Badge'
 import EmptyState from '../ui/EmptyState'
 import Notice from '../ui/Notice'
@@ -205,9 +206,7 @@ export default function CheckInPage({ initialDetails = null }) {
             </div>
           ) : (
             <div className="identity-card">
-              <span className="avatar" aria-hidden="true">
-                {user.name.split(' ').map(part => part[0]).slice(0, 2).join('')}
-              </span>
+              <Avatar name={activeMember?.name ?? user.name} photo={activeMember?.photo || user.photo} size="md" />
               <div>
                 <strong>{activeMember?.name ?? user.name}</strong>
                 <span>{activeMember ? `${activeMember.code} · ${activeMember.department}` : user.email}</span>

@@ -40,6 +40,7 @@ export const dataApi = {
   updateMember: call('updateMember'),
   deleteMember: call('deleteMember'),
   addStaff: call('addStaff'),
+  updateStaff: call('updateStaff'),
   deleteStaff: call('deleteStaff'),
   createSession: call('createSession'),
   importSession: call('importSession'),

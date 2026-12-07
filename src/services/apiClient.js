@@ -73,6 +73,10 @@ export const apiClient = {
     return request('/staff', { method: 'POST', body: input })
   },
 
+  updateStaff(id, patch) {
+    return request(`/staff/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })
+  },
+
   async deleteStaff(id) {
     await request(`/staff/${encodeURIComponent(id)}`, { method: 'DELETE' })
     return true

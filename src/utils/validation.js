@@ -18,6 +18,7 @@ export function validateMemberForm(form, members = []) {
   const name = String(form.name ?? '').trim()
   const email = String(form.email ?? '').trim().toLowerCase()
   const department = String(form.department ?? '').trim()
+  const photo = String(form.photo ?? '').trim()
 
   if (!name) errors.name = 'Full name is required.'
   else if (name.length < 2) errors.name = 'Name must be at least 2 characters.'
@@ -29,6 +30,7 @@ export function validateMemberForm(form, members = []) {
   }
 
   if (!department) errors.department = 'Department or team is required.'
+  if (!photo) errors.photo = 'Profile photo is required for certification.'
 
   return errors
 }

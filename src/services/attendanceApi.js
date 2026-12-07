@@ -12,7 +12,8 @@ import {
   setAttendanceStatus,
   startSession,
   updateMember,
-  updateSession
+  updateSession,
+  updateStaff
 } from './attendanceCore.js'
 import { readStore, writeStore } from './storage.js'
 
@@ -83,6 +84,10 @@ export const attendanceApi = {
 
   async addStaff(input) {
     return run(addStaff, input)
+  },
+
+  async updateStaff(id, patch) {
+    return run(updateStaff, id, patch)
   },
 
   async deleteStaff(id) {

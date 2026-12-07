@@ -1,4 +1,5 @@
 import { navItemsForRole } from '../../constants/app'
+import Avatar from '../ui/Avatar'
 
 export default function Sidebar({ user, page, onNavigate, source }) {
   const items = navItemsForRole(user.role)
@@ -10,6 +11,14 @@ export default function Sidebar({ user, page, onNavigate, source }) {
         <div>
           <strong>SmartAttend</strong>
           <span>Attendance control</span>
+        </div>
+      </div>
+
+      <div className="sidebar__profile">
+        <Avatar name={user.name} photo={user.photo} size="md" />
+        <div>
+          <strong>{user.name}</strong>
+          <span>{user.title || user.email}</span>
         </div>
       </div>
 

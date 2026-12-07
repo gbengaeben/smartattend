@@ -99,6 +99,7 @@ export default function DataProvider({ children }) {
     updateMember: (id, patch) => run(() => dataApi.updateMember(id, patch)),
     deleteMember: id => run(() => dataApi.deleteMember(id)),
     addStaff: input => run(() => dataApi.addStaff(input)),
+    updateStaff: (id, patch) => run(() => dataApi.updateStaff(id, patch)),
     deleteStaff: id => run(() => dataApi.deleteStaff(id)),
     createSession: input => run(() => dataApi.createSession(input)),
     importSession: input => run(() => dataApi.importSession(input)),

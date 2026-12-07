@@ -56,6 +56,18 @@ function isValidStatus(status) {
   return Object.values(ATTENDANCE_STATUS).includes(status)
 }
 
+function normalizePhoto(value) {
+  const photo = String(value ?? '').trim()
+  if (!photo) return ''
+  if (!photo.startsWith('data:image/')) {
+    throw new AttendanceError('Profile photo must be a valid image.')
+  }
+  if (photo.length > 700000) {
+    throw new AttendanceError('Profile photo is too large. Choose a smaller image.')
+  }
+  return photo
+}
+
 export function addMember(data, input) {
   const members = data.members
   const form = {
@@ -67,12 +79,16 @@ export function addMember(data, input) {
   const errors = validateMemberForm(form, members)
   if (firstError(errors)) throw new AttendanceError(firstError(errors))
 
+  const photo = normalizePhoto(input.photo)
+  if (!photo) throw new AttendanceError('Profile photo is required for certification.')
+
   const member = {
     id: makeId('mem'),
     code: makeMemberCode(members),
     name: form.name,
     email: form.email,
     department: form.department,
+    photo,
     status: input.status === 'inactive' ? 'inactive' : 'active',
     createdAt: nowISOString()
   }
@@ -100,7 +116,8 @@ export function updateMember(data, id, patch = {}) {
     id: existing.id,
     email: nextEmail,
     name: normalizeName(patch.name ?? existing.name),
-    department: normalizeName(patch.department ?? existing.department)
+    department: normalizeName(patch.department ?? existing.department),
+    photo: patch.photo === undefined ? (existing.photo || '') : normalizePhoto(patch.photo)
   }
 
   return {
@@ -139,10 +156,47 @@ export function addStaff(data, input) {
     email: form.email,
     title: form.title,
     department: form.department,
+    photo: normalizePhoto(input.photo),
     createdAt: nowISOString()
   }
 
   return { data: { ...data, staff: [person, ...staff] }, value: person }
+}
+
+export function updateStaff(data, id, patch = {}) {
+  const staff = data.staff
+  const existing = staff.find(person => person.id === id)
+
+  if (!existing) throw new AttendanceError('Staff member not found.')
+  if (patch.email && !isEmail(patch.email)) throw new AttendanceError('Enter a valid email address.')
+
+  const others = staff.filter(person => person.id !== id)
+  const nextEmail = normalizeEmail(patch.email ?? existing.email)
+
+  if (others.some(person => normalizeEmail(person.email) === nextEmail)) {
+    throw new AttendanceError('A staff member with this email already exists.')
+  }
+
+  const updated = {
+    ...existing,
+    ...patch,
+    id: existing.id,
+    code: existing.code,
+    email: nextEmail,
+    name: normalizeName(patch.name ?? existing.name),
+    title: normalizeName(patch.title ?? existing.title),
+    department: normalizeName(patch.department ?? existing.department),
+    photo: patch.photo === undefined ? (existing.photo || '') : normalizePhoto(patch.photo)
+  }
+
+  if (!isNonEmpty(updated.name)) throw new AttendanceError('Staff name is required.')
+  if (!isNonEmpty(updated.title)) throw new AttendanceError('Job title is required.')
+  if (!isNonEmpty(updated.department)) throw new AttendanceError('Department is required.')
+
+  return {
+    data: { ...data, staff: staff.map(person => (person.id === id ? updated : person)) },
+    value: updated
+  }
 }
 
 export function deleteStaff(data, id) {
