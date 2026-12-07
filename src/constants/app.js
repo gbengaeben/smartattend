@@ -40,7 +40,7 @@ export const NAV_ITEMS = [
 export const DEMO_USERS = [
   {
     id: 'usr-admin',
-    name: 'Amina Okoro',
+    name: 'Fakiyesi Ebenezer Gbenga',
     email: 'admin@smartattend.app',
     role: ROLES.ADMIN,
     title: 'Operations Administrator'
