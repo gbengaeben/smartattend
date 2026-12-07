@@ -46,16 +46,16 @@ export function parseCheckInDetails(value) {
 export function resolveCheckInBaseUrl() {
   if (typeof window === 'undefined') return ''
 
-  const { protocol, hostname, port, href } = window.location
+  const { protocol, hostname, port, origin } = window.location
   const isLoopback =
     hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1'
   const lanHost = typeof __SMARTATTEND_LAN_HOST__ === 'string' ? __SMARTATTEND_LAN_HOST__ : ''
 
   if (isLoopback && lanHost) {
-    return `${protocol}//${lanHost}${port ? `:${port}` : ''}/`
+    return `${protocol}//${lanHost}${port ? `:${port}` : ''}/checkin`
   }
 
-  return href
+  return `${origin}/checkin`
 }
 
 export function buildCheckInLink(session, baseUrl) {

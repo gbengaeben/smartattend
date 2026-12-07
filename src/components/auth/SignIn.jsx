@@ -1,42 +1,46 @@
 import { useState } from 'react'
-import { DEMO_USERS, ROLE_LABELS } from '../../constants/app'
+import { DEMO_USERS } from '../../constants/app'
 import { useAuth } from '../../hooks/useAuth'
 import { isEmail } from '../../utils/validation'
-import Badge from '../ui/Badge'
 
-const ROLE_TONES = {
-  admin: 'primary',
-  facilitator: 'info',
-  member: 'neutral'
+const DEMO_PASSWORD = 'demo1234'
+
+const ROLE_HOME = {
+  admin: '/dashboard',
+  facilitator: '/dashboard',
+  member: '/checkin'
 }
 
-export default function SignIn() {
+export default function SignIn({ redirectTo = '', onSignedIn }) {
   const { signIn } = useAuth()
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
-  function handleEmailSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault()
-    const normalized = email.trim().toLowerCase()
+    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedPassword = password.trim()
 
-    if (!normalized) {
-      setError('Enter your email address to continue.')
+    if (!normalizedEmail || !normalizedPassword) {
+      setError('Enter your email and password to continue.')
       return
     }
 
-    if (!isEmail(normalized)) {
+    if (!isEmail(normalizedEmail)) {
       setError('Enter a valid email address.')
       return
     }
 
-    const account = DEMO_USERS.find(user => user.email.toLowerCase() === normalized)
-    if (!account) {
-      setError('No demo account matches that email. Pick one of the demo accounts below.')
+    const account = DEMO_USERS.find(user => user.email.toLowerCase() === normalizedEmail)
+    if (!account || normalizedPassword !== DEMO_PASSWORD) {
+      setError('Invalid credentials. Use a demo account email and the demo password.')
       return
     }
 
     setError('')
     signIn(account)
+    onSignedIn(redirectTo || ROLE_HOME[account.role] || '/dashboard')
   }
 
   return (
@@ -55,7 +59,7 @@ export default function SignIn() {
         </ul>
 
         <p className="signin__footnote">
-          Demo build · data is stored locally in your browser. No server or secrets required.
+          Demo build · data is stored locally in your browser.
         </p>
       </section>
 
@@ -63,38 +67,16 @@ export default function SignIn() {
         <div className="signin__card">
           <header>
             <h2>Sign in</h2>
-            <p>Choose a demo role or continue with a seeded email address.</p>
+            <p>Use your SmartAttend credentials to continue.</p>
           </header>
 
-          <div className="signin__accounts">
-            {DEMO_USERS.map(account => (
-              <button
-                key={account.id}
-                type="button"
-                className="demo-account"
-                onClick={() => signIn(account)}
-              >
-                <span className="avatar" aria-hidden="true">
-                  {account.name.split(' ').map(part => part[0]).slice(0, 2).join('')}
-                </span>
-                <span className="demo-account__meta">
-                  <strong>{account.name}</strong>
-                  <small>{account.title}</small>
-                </span>
-                <Badge tone={ROLE_TONES[account.role]}>{ROLE_LABELS[account.role]}</Badge>
-              </button>
-            ))}
-          </div>
-
-          <div className="signin__divider"><span>or sign in with email</span></div>
-
-          <form onSubmit={handleEmailSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label htmlFor="signin-email">Email address</label>
               <input
                 id="signin-email"
                 type="email"
-                placeholder="name@smartattend.app"
+                placeholder="name@company.com"
                 value={email}
                 onChange={event => {
                   setEmail(event.target.value)
@@ -104,15 +86,30 @@ export default function SignIn() {
               />
             </div>
 
+            <div className="field">
+              <label htmlFor="signin-password">Password</label>
+              <input
+                id="signin-password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={event => {
+                  setPassword(event.target.value)
+                  if (error) setError('')
+                }}
+                autoComplete="current-password"
+              />
+            </div>
+
             {error ? <p className="form-error" role="alert">{error}</p> : null}
 
             <button type="submit" className="btn btn--primary btn--block">
-              Continue
+              Sign in
             </button>
           </form>
 
           <p className="signin__hint">
-            Demo accounts use no password. Role permissions are enforced in the UI.
+            Demo access: use a seeded demo email with password <code>{DEMO_PASSWORD}</code>.
           </p>
         </div>
       </section>
